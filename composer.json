@@ -1,0 +1,30 @@
+{
+    "name": "gavinerickson/requirements-as-code",
+    "description": "Requirements-as-Code: typed requirement registry, Gherkin tag traceability, compliance gate and generated document fragments for Symfony",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "keywords": ["requirements", "traceability", "bdd", "gherkin", "behat", "compliance", "sow"],
+    "authors": [
+        { "name": "Gavin Erickson" }
+    ],
+    "require": {
+        "php": ">=8.3",
+        "behat/gherkin": "^4.17",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/console": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/finder": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0"
+    },
+    "suggest": {
+        "behat/behat": "Run tagged Gherkin features as the acceptance layer (^4.0)",
+        "symfony/panther": "Browser-driven scenarios via the bundled Panther context base",
+        "zenstruck/foundry": "Per-scenario database reset and factories in Behat contexts",
+        "symfony/framework-bundle": "The bundled compliance dashboard route",
+        "symfony/twig-bundle": "The bundled compliance dashboard template"
+    },
+    "autoload": {
+        "psr-4": { "RequirementsAsCode\\": "src/" }
+    },
+    "minimum-stability": "stable"
+}
