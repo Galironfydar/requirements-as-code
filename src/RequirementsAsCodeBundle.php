@@ -7,6 +7,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
+
 /**
  * The config tree is the "RequirementStyle" seam: every key corresponds to a
  * behaviour that was hardcoded in the original in-app implementation
@@ -61,6 +63,46 @@ class RequirementsAsCodeBundle extends AbstractBundle
     {
         foreach ($this->flatten('requirements_as_code', $config) as $name => $value) {
             $container->parameters()->set($name, $value);
+        }
+
+        $services = $container->services()->defaults()->autowire()->autoconfigure();
+
+        $services->set(Scanner\RequirementScanner::class)
+            ->arg('$projectDir', param('kernel.project_dir'))
+            ->arg('$sourceDir', $config['scan']['source']['dir'])
+            ->arg('$sourceNamespace', $config['scan']['source']['namespace'])
+            ->arg('$testsDir', $config['scan']['tests']['dir'])
+            ->arg('$testsNamespace', $config['scan']['tests']['namespace']);
+
+        $services->set(Scanner\FeatureScanner::class)
+            ->arg('$projectDir', param('kernel.project_dir'))
+            ->arg('$featuresDir', $config['features_dir'])
+            ->arg('$tagPrefix', $config['tag_prefix']);
+
+        $services->set(Scanner\JUnitResults::class);
+
+        $services->set(Command\ComplianceCommand::class)
+            ->arg('$projectDir', param('kernel.project_dir'))
+            ->arg('$outputDir', $config['output_dir'])
+            ->arg('$phpunitOnlyPolicy', $config['gate']['phpunit_only'])
+            ->arg('$uncoveredPolicy', $config['gate']['uncovered']);
+
+        $services->set(Command\NewCommand::class)
+            ->arg('$projectDir', param('kernel.project_dir'))
+            ->arg('$idFormat', $config['id_format'])
+            ->arg('$requirementsDir', $config['requirements']['dir'])
+            ->arg('$requirementsNamespace', $config['requirements']['namespace'])
+            ->arg('$featuresDir', $config['features_dir']);
+
+        $services->set(Command\ShowCommand::class)
+            ->arg('$idFormat', $config['id_format']);
+
+        if ($config['dashboard']['enabled'] && class_exists(\Twig\Environment::class)) {
+            $services->set(Controller\DashboardController::class)
+                ->arg('$projectDir', param('kernel.project_dir'))
+                ->arg('$outputDir', $config['output_dir'])
+                ->arg('$title', $config['dashboard']['title'])
+                ->tag('controller.service_arguments');
         }
     }
 

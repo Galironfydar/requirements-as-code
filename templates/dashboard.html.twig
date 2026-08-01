@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+  :root {
+    --ground: #F6F8F7; --surface: #FFFFFF; --ink: #182420; --muted: #5D6E68;
+    --line: #E1E7E4; --accent: #14586B; --accent-soft: #E3EEF1;
+    --pass: #1E7A46; --pass-soft: #E4F2E9;
+    --fail: #B23A2E; --fail-soft: #F7E7E4;
+    --warn: #8F6614; --warn-soft: #F5EDDB;
+    --chip-bg: #EEF2F0;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+    --sans: "Seravek", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #121816; --surface: #1A2320; --ink: #E7ECE9; --muted: #94A49D;
+      --line: #2A3531; --accent: #63B8CB; --accent-soft: #1B2E33;
+      --pass: #53C287; --pass-soft: #1D3328;
+      --fail: #E2705F; --fail-soft: #38221E;
+      --warn: #D9A94A; --warn-soft: #332B18;
+      --chip-bg: #232E2A;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--ground); color: var(--ink); font-family: var(--sans);
+    line-height: 1.55; margin: 0; padding: 3rem 1.25rem 4rem;
+  }
+  .page { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem; }
+  .eyebrow { font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  header h1 { margin: .35rem 0 0; font-size: 1.9rem; font-weight: 650; letter-spacing: -.01em; }
+  .stamp-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: .8rem; }
+  .stamp { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+  .pill { display: inline-flex; align-items: center; gap: .4rem; font-family: var(--mono); font-size: .75rem; font-weight: 600; padding: .22rem .65rem; border-radius: 999px; }
+  .pill.pass { background: var(--pass-soft); color: var(--pass); }
+  .pill.fail { background: var(--fail-soft); color: var(--fail); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.muted { background: var(--chip-bg); color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .9rem; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .95rem 1.1rem; }
+  .tile .label { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .tile .value { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 1.75rem; font-weight: 650; margin-top: .2rem; }
+  .tile .value .unit { font-size: .9rem; color: var(--muted); font-weight: 500; }
+  .tile.good .value { color: var(--pass); }
+  .tile.bad .value { color: var(--fail); }
+  section.req { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.4rem 1.1rem; }
+  .req-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem; }
+  .req-id { font-family: var(--mono); font-weight: 700; font-size: .85rem; color: var(--accent); background: var(--accent-soft); padding: .15rem .5rem; border-radius: 6px; }
+  .req-head h2 { margin: 0; font-size: 1.12rem; font-weight: 650; flex: 1 1 auto; }
+  .sow-chip { font-family: var(--mono); font-size: .72rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: .15rem .55rem; }
+  .criteria { margin: .7rem 0 .9rem; padding-left: 1.15rem; color: var(--muted); font-size: .92rem; }
+  .criteria li { margin: .15rem 0; }
+  .rows { display: flex; flex-direction: column; gap: .45rem; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem; }
+  .row .name { flex: 1 1 14rem; font-size: .92rem; }
+  .row .loc { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+  .ok { color: var(--pass); font-weight: 700; }
+  .ko { color: var(--fail); font-weight: 700; }
+  .issues { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 1rem 1.3rem; }
+  .issues p { margin: .3rem 0; font-size: .9rem; }
+  footer { border-top: 1px solid var(--line); padding-top: 1.2rem; font-size: .85rem; color: var(--muted); }
+  footer code { font-family: var(--mono); font-size: .78rem; }
+</style>
+</head>
+<body>
+<div class="page">
+{% if matrix is null %}
+  <header>
+    <div class="eyebrow">Requirements as Code</div>
+    <h1>No compliance matrix yet</h1>
+    <div class="stamp-row">
+      <span class="stamp">run <code>bin/console requirements:compliance --junit=var/behat-junit</code> to generate it</span>
+    </div>
+  </header>
+{% else %}
+  <header>
+    <div class="eyebrow">Requirements as Code</div>
+    <h1>{{ title }}</h1>
+    <div class="stamp-row">
+      {% if totals.errors > 0 %}
+        <span class="pill fail">✕ GATE FAILING — {{ totals.errors }} error{{ totals.errors > 1 ? 's' : '' }}, {{ totals.warnings }} warning{{ totals.warnings != 1 ? 's' : '' }}</span>
+      {% else %}
+        <span class="pill pass">✓ GATE PASSING — 0 errors, {{ totals.warnings }} warning{{ totals.warnings != 1 ? 's' : '' }}</span>
+      {% endif %}
+      <span class="stamp">generated {{ matrix.generatedAt|date('Y-m-d H:i T') }} by requirements:compliance</span>
+    </div>
+  </header>
+
+  <div class="tiles">
+    <div class="tile"><div class="label">Requirements</div><div class="value">{{ totals.requirements }}</div></div>
+    <div class="tile"><div class="label">Scenarios + tests</div><div class="value">{{ totals.scenarios }}<span class="unit"> + {{ totals.tests }}</span></div></div>
+    <div class="tile {{ totals.passed == totals.runnable ? 'good' : 'bad' }}"><div class="label">Passing</div><div class="value">{{ totals.passed }}<span class="unit"> / {{ totals.runnable }}</span></div></div>
+    <div class="tile {{ totals.errors == 0 ? 'good' : 'bad' }}"><div class="label">Gate errors</div><div class="value">{{ totals.errors }}</div></div>
+  </div>
+
+  {% for requirement in matrix.requirements %}
+  <section class="req">
+    <div class="req-head">
+      <span class="req-id">{{ requirement.id }}</span>
+      <h2>{{ requirement.title }}</h2>
+      {% if requirement.section %}<span class="sow-chip">§{{ requirement.section }}</span>{% endif %}
+      {% if requirement.status == 'passed' %}
+        <span class="pill pass">✓ passed</span>
+      {% elseif requirement.status == 'failed' %}
+        <span class="pill fail">✕ failed</span>
+      {% elseif requirement.status == 'manual evidence' %}
+        <span class="pill muted">manual evidence</span>
+      {% elseif requirement.status == 'uncovered' %}
+        <span class="pill warn">uncovered</span>
+      {% elseif requirement.status == 'planned' %}
+        <span class="pill muted">○ planned</span>
+      {% else %}
+        <span class="pill muted">not run</span>
+      {% endif %}
+    </div>
+    {% if requirement.criteria is not empty %}
+    <ul class="criteria">
+      {% for criterion in requirement.criteria %}<li>{{ criterion }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    <div class="rows">
+      {% for scenario in requirement.scenarios %}
+      <div class="row">
+        <span class="{{ scenario.result == 'passed' ? 'ok' : 'ko' }}">{{ scenario.result == 'passed' ? '✓' : '✕' }}</span>
+        <span class="name">{{ scenario.scenario }}</span>
+        <span class="loc">{{ scenario.featureFile }}:{{ scenario.line }}</span>
+      </div>
+      {% endfor %}
+      {% for site in requirement.verifiedBy %}
+      <div class="row">
+        <span class="{{ site.result == 'passed' ? 'ok' : 'ko' }}">{{ site.result == 'passed' ? '✓' : '✕' }}</span>
+        <span class="name">verified by PHPUnit</span>
+        <span class="loc">{{ site.site }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+
+  {% if matrix.errors is not empty or matrix.warnings is not empty %}
+  <div class="issues">
+    {% for error in matrix.errors %}<p><span class="ko">✕</span> {{ error }}</p>{% endfor %}
+    {% for warning in matrix.warnings %}<p><span class="pill warn">warn</span> {{ warning }}</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  <footer>
+    Regenerate with <code>composer rac</code> (runs Behat + the <code>#[Group('rac')]</code>
+    PHPUnit tests with JUnit output, then <code>requirements:compliance</code>; exit code = gate).
+    Scenarios run in a real Chrome browser (Symfony Panther) against a per-scenario reset database.
+    The same generated data can feed governing-document appendices via the bundled pandoc filter.
+  </footer>
+{% endif %}
+</div>
+</body>
+</html>
