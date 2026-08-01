@@ -120,7 +120,10 @@ final class ComplianceCommand extends Command
             }
         }
 
-        $outputDir = $this->projectDir.'/'.($input->getOption('output-dir') ?? $this->outputDir);
+        $outputDir = $input->getOption('output-dir') ?? $this->outputDir;
+        if (!str_starts_with($outputDir, '/')) {
+            $outputDir = $this->projectDir.'/'.$outputDir;
+        }
         (new Filesystem())->mkdir($outputDir);
         file_put_contents($outputDir.'/matrix.md', $this->renderMatrixMarkdown($requirements, $byRequirement, $haveResults));
         file_put_contents($outputDir.'/matrix.json', json_encode([

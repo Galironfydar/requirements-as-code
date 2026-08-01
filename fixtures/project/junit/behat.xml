@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="fixture">
+  <testsuite name="Covered login" tests="2" failures="0" errors="0">
+    <testcase name="Valid login works" classname="Covered login" status="passed"></testcase>
+    <testcase name="Extra-tagged scenario" classname="Covered login" status="passed"></testcase>
+  </testsuite>
+</testsuites>

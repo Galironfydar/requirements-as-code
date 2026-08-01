@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="RacFixtures\Tests\SomeTest" tests="3">
+    <testcase name="testRuns" class="RacFixtures\Tests\SomeTest" classname="RacFixtures.Tests.SomeTest"></testcase>
+    <testcase name="testWithProvider with data set #0" class="RacFixtures\Tests\SomeTest" classname="RacFixtures.Tests.SomeTest"></testcase>
+    <testcase name="testFails" class="RacFixtures\Tests\SomeTest" classname="RacFixtures.Tests.SomeTest"><failure>boom</failure></testcase>
+  </testsuite>
+</testsuites>

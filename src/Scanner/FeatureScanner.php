@@ -43,7 +43,11 @@ final class FeatureScanner
         ])));
 
         $scenarios = [];
-        $finder = (new Finder())->files()->in($this->projectDir.'/'.$this->featuresDir)->name('*.feature')->sortByName();
+        $dir = $this->projectDir.'/'.$this->featuresDir;
+        if (!is_dir($dir)) {
+            return $scenarios;
+        }
+        $finder = (new Finder())->files()->in($dir)->name('*.feature')->sortByName();
 
         foreach ($finder as $file) {
             $feature = $parser->parse($file->getContents(), $file->getRealPath());

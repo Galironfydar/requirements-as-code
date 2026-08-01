@@ -3,9 +3,19 @@
     "description": "Requirements-as-Code: typed requirement registry, Gherkin tag traceability, compliance gate and generated document fragments for Symfony",
     "type": "symfony-bundle",
     "license": "MIT",
-    "keywords": ["requirements", "traceability", "bdd", "gherkin", "behat", "compliance", "sow"],
+    "keywords": [
+        "requirements",
+        "traceability",
+        "bdd",
+        "gherkin",
+        "behat",
+        "compliance",
+        "sow"
+    ],
     "authors": [
-        { "name": "Gavin Erickson" }
+        {
+            "name": "Gavin Erickson"
+        }
     ],
     "require": {
         "php": ">=8.3",
@@ -14,7 +24,8 @@
         "symfony/console": "^7.4 || ^8.0",
         "symfony/dependency-injection": "^7.4 || ^8.0",
         "symfony/finder": "^7.4 || ^8.0",
-        "symfony/http-kernel": "^7.4 || ^8.0"
+        "symfony/http-kernel": "^7.4 || ^8.0",
+        "symfony/filesystem": "^7.4 || ^8.0"
     },
     "suggest": {
         "behat/behat": "Run tagged Gherkin features as the acceptance layer (^4.0)",
@@ -24,7 +35,22 @@
         "symfony/twig-bundle": "The bundled compliance dashboard template"
     },
     "autoload": {
-        "psr-4": { "RequirementsAsCode\\": "src/" }
+        "psr-4": {
+            "RequirementsAsCode\\": "src/"
+        }
     },
-    "minimum-stability": "stable"
+    "minimum-stability": "stable",
+    "require-dev": {
+        "phpunit/phpunit": "^12.0 || ^13.0",
+        "twig/twig": "^3.10"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "RequirementsAsCode\\Tests\\": "tests/",
+            "RacFixtures\\": "fixtures/project/src/",
+            "RacFixtures\\Tests\\": "fixtures/project/tests/",
+            "RacDup\\": "fixtures/dup/src/",
+            "RacUncovered\\": "fixtures/uncovered/src/"
+        }
+    }
 }
