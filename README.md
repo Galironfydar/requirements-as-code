@@ -19,7 +19,7 @@ document §2.3  →  #[Requirement('REQ-012')]  →  @REQ-012 tagged scenario  �
 ```
 
 **Status: pre-release (0.x).** Extracted from a production Symfony 8 application;
-APIs may still move.
+supports Symfony 6.4+, 7.x and 8.x. APIs may still move.
 
 ## Install
 
