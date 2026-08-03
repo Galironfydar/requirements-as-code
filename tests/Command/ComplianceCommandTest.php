@@ -62,8 +62,8 @@ final class ComplianceCommandTest extends TestCase
 
         self::assertSame(Command::SUCCESS, $exit, $tester->getDisplay());
         $display = $tester->getDisplay();
-        self::assertStringContainsString('✅ passed', $display);
-        self::assertStringContainsString('○ planned', $display);
+        self::assertStringContainsString('passed', $display);
+        self::assertStringContainsString('planned', $display);
         self::assertStringContainsString('PHPUnit-only coverage', $display);
 
         $matrix = json_decode(file_get_contents($this->outputDir.'/matrix.json'), true);

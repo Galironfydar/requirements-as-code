@@ -156,7 +156,7 @@ final class ComplianceCommand extends Command
         );
 
         foreach ($planned as $notice) {
-            $io->text('  ○ '.$notice);
+            $io->text('  planned: '.$notice);
         }
         foreach ($warnings as $warning) {
             $io->warning($warning);
@@ -176,7 +176,7 @@ final class ComplianceCommand extends Command
     private function requirementResult(array $requirement, array $attached, bool $haveResults): string
     {
         if ([] === $attached && [] === $requirement['verifiedBy']) {
-            return $requirement['planned'] ? '○ planned' : '—';
+            return $requirement['planned'] ? 'planned' : '—';
         }
         if (!$haveResults) {
             return 'not run';
@@ -187,13 +187,13 @@ final class ComplianceCommand extends Command
             array_merge($attached, $requirement['verifiedBy']),
         ));
         if (['passed'] === array_values($statuses)) {
-            return '✅ passed';
+            return 'passed';
         }
         if (\in_array('failed', $statuses, true) || \in_array('errored', $statuses, true)) {
-            return '❌ failed';
+            return 'failed';
         }
 
-        return '⚠ '.implode(',', $statuses);
+        return implode(',', $statuses);
     }
 
     private function renderMatrixMarkdown(array $requirements, array $byRequirement, bool $haveResults): string
@@ -209,10 +209,10 @@ final class ComplianceCommand extends Command
 
         $formatResult = static function (?string $result) use ($haveResults): string {
             return match ($result) {
-                'passed' => '✅ passed',
-                'failed', 'errored' => '❌ '.$result,
-                null => $haveResults ? '⚠ no result' : 'not run',
-                default => '⚠ '.$result,
+                'passed' => 'passed',
+                'failed', 'errored' => $result,
+                null => $haveResults ? 'no result' : 'not run',
+                default => $result,
             };
         };
 
@@ -224,9 +224,9 @@ final class ComplianceCommand extends Command
 
             if ([] === $attached && [] === $requirement['verifiedBy']) {
                 $lines[] = \sprintf('| %s | %s | %s | — | %s |', ...[...$lead, match (true) {
-                    $requirement['planned'] => '○ planned',
+                    $requirement['planned'] => 'planned',
                     'manual' === $requirement['verification'] => 'manual evidence',
-                    default => '❌ none',
+                    default => 'none',
                 }]);
                 continue;
             }

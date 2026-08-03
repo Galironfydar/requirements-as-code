@@ -54,7 +54,7 @@ final class DashboardTemplateTest extends TestCase
 
         self::assertStringContainsString('Fixture Project', $html);
         self::assertStringContainsString('REQ-001', $html);
-        self::assertStringContainsString('○ planned', $html);
+        self::assertStringContainsString('planned', $html);
         self::assertStringContainsString('GATE PASSING', $html);
 
         array_map('unlink', glob($outputDir.'/*'));
